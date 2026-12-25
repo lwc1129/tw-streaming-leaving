@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣串流即將下架雷達｜Max、Netflix、Disney+、Apple TV+ 30 天下架倒數</title>
+  <meta name="description" content="追蹤台灣區 Max（原 HBO）、Netflix、Disney+、Apple TV+ 未來 30 天內即將下架的熱門影集與電影。免登入標記待看片單、一鍵匯出下架前 3 天行事曆提醒。" />
+  <meta property="og:title" content="台灣串流即將下架雷達" />
+  <meta property="og:description" content="一眼掌握台灣區 4 大串流平台未來 30 天即將下架片單，追劇不再追到一半撲空。" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0D0F12" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand-block">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="18" cy="18" r="15" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.75" />
+              <circle cx="18" cy="18" r="9.5" stroke="#E53946" stroke-opacity="0.7" stroke-width="1.75" />
+              <line x1="18" y1="18" x2="28" y2="9.5" stroke="#FF6B75" stroke-width="2" stroke-linecap="round" />
+              <circle cx="18" cy="18" r="2.5" fill="#F5F6F8" />
+              <circle cx="28" cy="9.5" r="2.5" fill="#E53946" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <h1>台灣串流即將下架雷達</h1>
+            <p class="subtitle">一眼掌握台灣區 Max、Netflix、Disney+、Apple TV+ 未來 30 天即將下架片單，追劇不再撲空。</p>
+          </div>
+        </div>
+
+        <div class="header-meta" aria-label="資料狀態摘要">
+          <div class="meta-chip" id="last-updated-chip">
+            <span class="meta-label">資料最後更新</span>
+            <time class="meta-value mono" id="last-updated-date">--</time>
+          </div>
+          <div class="meta-stats">
+            <div class="stat-item">
+              <span class="stat-num mono" id="stat-total">--</span>
+              <span class="stat-label">30 天內下架</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item stat-urgent">
+              <span class="stat-num mono" id="stat-urgent">--</span>
+              <span class="stat-label">7 天內急迫</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item stat-saved">
+              <span class="stat-num mono" id="stat-saved">0</span>
+              <span class="stat-label">我的追劇清單</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="controls-bar" aria-label="篩選與搜尋工具列">
+        <div class="container controls-inner">
+          <div class="search-row">
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75" />
+                <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              </svg>
+              <label for="search-input" class="sr-only">搜尋中英文片名</label>
+              <input
+                type="search"
+                id="search-input"
+                class="search-input"
+                placeholder="搜尋中文或英文片名（例如：沉默的羔羊、Spider-Man、玩命關頭）"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button
+                type="button"
+                id="clear-search-btn"
+                class="clear-search-btn"
+                aria-label="清除搜尋文字"
+                hidden
+              >
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <div class="filter-group" role="group" aria-label="平台篩選" id="platform-filters">
+              <button type="button" class="pill-btn active" data-platform="all" aria-pressed="true">
+                <span>全部平台</span>
+                <span class="pill-count mono" data-count-platform="all">0</span>
+              </button>
+              <button type="button" class="pill-btn" data-platform="Max" aria-pressed="false">
+                <span class="platform-dot dot-max" aria-hidden="true"></span>
+                <span>Max</span>
+                <span class="pill-count mono" data-count-platform="Max">0</span>
+              </button>
+              <button type="button" class="pill-btn" data-platform="Netflix" aria-pressed="false">
+                <span class="platform-dot dot-netflix" aria-hidden="true"></span>
+                <span>Netflix</span>
+                <span class="pill-count mono" data-count-platform="Netflix">0</span>
+              </button>
+              <button type="button" class="pill-btn" data-platform="Disney+" aria-pressed="false">
+                <span class="platform-dot dot-disney" aria-hidden="true"></span>
+                <span>Disney+</span>
+                <span class="pill-count mono" data-count-platform="Disney+">0</span>
+              </button>
+              <button type="button" class="pill-btn" data-platform="Apple TV+" aria-pressed="false">
+                <span class="platform-dot dot-apple" aria-hidden="true"></span>
+                <span>Apple TV+</span>
+                <span class="pill-count mono" data-count-platform="Apple TV+">0</span>
+              </button>
+            </div>
+
+            <div class="secondary-filters">
+              <div class="segmented-control" role="group" aria-label="類型篩選" id="type-filters">
+                <button type="button" class="seg-btn active" data-type="all" aria-pressed="true">全部</button>
+                <button type="button" class="seg-btn" data-type="影集" aria-pressed="false">影集</button>
+                <button type="button" class="seg-btn" data-type="電影" aria-pressed="false">電影</button>
+              </div>
+
+              <button
+                type="button"
+                id="watchlist-only-btn"
+                class="watchlist-toggle-btn"
+                aria-pressed="false"
+              >
+                <svg class="btn-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M4.25 2.75H13.75C14.1642 2.75 14.5 3.08579 14.5 3.5V15.25L9 12.1L3.5 15.25V3.5C3.5 3.08579 3.83579 2.75 4.25 2.75Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                </svg>
+                <span>只看我在追 / 待看</span>
+                <span class="toggle-count mono" id="watchlist-toggle-count">0</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="container content-area">
+        <div class="coverage-strip" id="coverage-strip" role="status" aria-live="polite"></div>
+
+        <div class="results-header">
+          <p class="results-summary" id="results-summary">載入片單中…</p>
+          <div class="legend" aria-label="倒數顏色圖例">
+            <span class="legend-item"><span class="legend-dot dot-urgent"></span>7 天內急迫</span>
+            <span class="legend-item"><span class="legend-dot dot-soon"></span>8–14 天提醒</span>
+            <span class="legend-item"><span class="legend-dot dot-later"></span>15–30 天預告</span>
+          </div>
+        </div>
+
+        <section id="cards-grid" class="cards-grid" aria-label="即將下架片單列表"></section>
+
+        <section id="empty-state" class="empty-state" hidden aria-live="polite">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="20" r="16" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" />
+              <circle cx="20" cy="20" r="9" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.75" />
+              <path d="M20 14V21L24.5 23.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h2 id="empty-title" class="empty-title">找不到符合條件的片單</h2>
+          <p id="empty-desc" class="empty-desc"></p>
+          <button type="button" id="reset-filters-btn" class="reset-btn">顯示全部片單</button>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-disclaimer">
+          <p class="disclaimer-title">資料透明度與免責聲明</p>
+          <p class="disclaimer-text">
+            本站為非官方追劇資訊整理工具，僅收錄台灣區查證有明確公開來源之即將下架片單，不進行推測或編造日期。<strong>台灣區實際下架時間、集數與授權異動，請以各串流平台 App 內官方公告為準。</strong>
+          </p>
+          <p class="disclaimer-note">
+            個人「我在追 / 待看」清單僅儲存於您本機瀏覽器 <code>localStorage</code>，免註冊、不蒐集個人資料。行事曆 <code>.ics</code> 提醒預設設定於預計下架日前 3 天晚間 20:00（台灣時間）。
+          </p>
+        </div>
+
+        <div class="footer-sources">
+          <p class="sources-title">本期資料查證來源</p>
+          <ul id="footer-source-list" class="source-list"></ul>
+          <p class="footer-meta">
+            台灣串流即將下架雷達 v0.1 ·
+            <a href="https://github.com/lwc1129/tw-streaming-leaving" target="_blank" rel="noopener noreferrer">GitHub 原始碼與資料更新說明</a>
+          </p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
