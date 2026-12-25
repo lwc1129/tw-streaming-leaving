@@ -3,7 +3,7 @@
 
   const DATA_URL = "./data/leaving-soon.json";
   const STORAGE_KEY = "tw-streaming-radar:watchlist:v1";
-  const PLATFORMS = ["Max", "Netflix", "Disney+", "Apple TV+"];
+  const PLATFORMS = ["HBO Max", "Netflix", "Disney+", "Apple TV+"];
   const WEEKDAYS_ZH = ["日", "一", "二", "三", "四", "五", "六"];
 
   const state = {
@@ -231,6 +231,7 @@
     switch (platform) {
       case "Netflix":
         return "plat-netflix";
+      case "HBO Max":
       case "Max":
         return "plat-max";
       case "Disney+":
