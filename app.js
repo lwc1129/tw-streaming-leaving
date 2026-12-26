@@ -149,26 +149,8 @@
   }
 
   // =========================================================================
-  // ICS Calendar Generator (RFC 5545, default 3 days before leaveDate)
+  // Google Calendar Link Builder (default 3 days before leaveDate)
   // =========================================================================
-
-  function escapeIcsText(str) {
-    return String(str || "")
-      .replace(/\\/g, "\\\\")
-      .replace(/\r?\n/g, "\\n")
-      .replace(/,/g, "\\,")
-      .replace(/;/g, "\\;");
-  }
-
-  function formatUtcTimestamp(date) {
-    const y = date.getUTCFullYear();
-    const m = String(date.getUTCMonth() + 1).padStart(2, "0");
-    const d = String(date.getUTCDate()).padStart(2, "0");
-    const hh = String(date.getUTCHours()).padStart(2, "0");
-    const mm = String(date.getUTCMinutes()).padStart(2, "0");
-    const ss = String(date.getUTCSeconds()).padStart(2, "0");
-    return `${y}${m}${d}T${hh}${mm}${ss}Z`;
-  }
 
   function getReminderDateIso(leaveDate) {
     const todayIso = getTodayTaipeiIso();
@@ -207,60 +189,6 @@
       details: description,
     });
     return `https://calendar.google.com/calendar/render?${params.toString()}`;
-  }
-
-  function downloadIcs(item) {
-    const { reminderDateIso, clamped } = getReminderDateIso(item.leaveDate);
-    const compactDate = reminderDateIso.replace(/-/g, "");
-
-    // 20:00 Asia/Taipei (UTC+8) = 12:00 UTC
-    const dtStart = `${compactDate}T120000Z`;
-    const dtEnd = `${compactDate}T123000Z`;
-    const dtStamp = formatUtcTimestamp(new Date());
-    const uid = `${item.id}@tw-streaming-leaving.pages.dev`;
-
-    const { summary, description } = buildEventDetails(item);
-
-    const icsLines = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//Taiwan Streaming Leaving Radar//v0.2//ZH-TW",
-      "CALSCALE:GREGORIAN",
-      "METHOD:PUBLISH",
-      "BEGIN:VEVENT",
-      `UID:${uid}`,
-      `DTSTAMP:${dtStamp}`,
-      `DTSTART:${dtStart}`,
-      `DTEND:${dtEnd}`,
-      `SUMMARY:${escapeIcsText(summary)}`,
-      `DESCRIPTION:${escapeIcsText(description)}`,
-      `URL:${item.sourceUrl}`,
-      "BEGIN:VALARM",
-      "ACTION:DISPLAY",
-      `DESCRIPTION:${escapeIcsText(summary)}`,
-      "TRIGGER:-PT30M",
-      "END:VALARM",
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ];
-
-    const blob = new Blob([icsLines.join("\r\n") + "\r\n"], {
-      type: "text/calendar;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    const safeSlug = item.id.replace(/[^a-zA-Z0-9-_]/g, "");
-    link.href = url;
-    link.download = `leaving-soon-${safeSlug}.ics`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-    const reminderNote = clamped
-      ? `已下載行事曆（提醒設於今日 ${reminderDateIso} 20:00）`
-      : `已下載行事曆（下架前 3 天 ${reminderDateIso} 20:00 提醒）`;
-    showToast(reminderNote);
   }
 
   // =========================================================================
@@ -522,21 +450,11 @@
         <rect x="2.75" y="3.75" width="12.5" height="11.5" rx="2" stroke="currentColor" stroke-width="1.5"/>
         <path d="M6 2.25V4.75M12 2.25V4.75M2.75 7.25H15.25M9 9.5V13M7.25 11.25H10.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
       </svg>
-      <span>Google 日曆</span>
+      <span>加入 Google 日曆</span>
     `;
-
-    const icsBtn = document.createElement("button");
-    icsBtn.type = "button";
-    icsBtn.className = "action-btn action-ics";
-    icsBtn.dataset.action = "download-ics";
-    icsBtn.title = "下載 Apple / Outlook 通用行事曆檔 (.ics)";
-    icsBtn.setAttribute("aria-label", `下載《${item.titleZh}》.ics 行事曆檔`);
-    icsBtn.innerHTML = `<span>.ics</span>`;
-    icsBtn.addEventListener("click", () => downloadIcs(item));
 
     actions.appendChild(saveBtn);
     actions.appendChild(gcalLink);
-    actions.appendChild(icsBtn);
 
     const footerWrap = document.createElement("div");
     footerWrap.style.display = "flex";
