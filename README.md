@@ -1,25 +1,28 @@
 # 台灣串流即將下架雷達（TW Streaming Leaving Radar）
 
+線上網址：**https://lastchance.nocodedaddy.tw**
+
 純靜態網頁 MVP（v0.2），追蹤台灣區 4 大串流平台 **HBO Max**、**Netflix**、**Disney+**、**Apple TV+** 未來 30 天內即將下架的熱門影集與電影。
 
 ## 功能特色
 
 - **雙層資料透明度標示**：
-  - `台灣確認`：台灣區公開追蹤來源（Netflix 電影與影集）。
+  - `台灣確認`：台灣區公開追蹤來源（Netflix 電影與影集，以及台灣 App 確認片單）。
   - `亞太預警 HK/SG`：Movie of the Night 香港／新加坡亞太區同步即將下架預警（HBO Max、Disney+、Apple TV+），附一鍵切換「含亞太預警」開關。
 - **即時篩選與搜尋**：依平台（全部 / HBO Max / Netflix / Disney+ / Apple TV+）、類型（全部 / 影集 / 電影）篩選，支援中英文片名即時搜尋。
 - **下架倒數與急迫提醒**：依台灣時間（UTC+8）自動計算剩餘天數並由近到遠排序；`<= 7 天` 紅標急迫、`<= 14 天` 橘標提醒。
 - **免登入個人追劇清單**：以瀏覽器 `localStorage` 標記「我在追 / 待看」，可一鍵切換只看已收藏片單。
-- **一鍵加入行事曆（`.ics`）**：自動產生標準 `.ics` 檔案，預設於預計下架日前 3 天晚間 20:00（台灣時間）提醒。
+- **一鍵加入 Google 日曆**：點擊自動開啟 Google 日曆並預填片名、預設下架日前 3 天晚間 20:00（台灣時間）提醒與來源連結。
 
 ## 專案結構
 
 ```text
 .
-├── index.html                           # 主頁面
+├── index.html                           # 主頁面（含 OG / Twitter Card 與 GA4）
 ├── styles.css                           # 深色高對比 RWD 樣式（支援 360px 以上）
-├── app.js                               # 篩選、搜尋、倒數、localStorage 與 .ics 匯出邏輯
+├── app.js                               # 篩選、搜尋、倒數、localStorage 與 Google 日曆連結
 ├── favicon.svg                          # 網站圖示
+├── og-image.png                         # 1200×630 社群分享封面圖
 ├── data/
 │   ├── leaving-soon.json                # 獨立片單資料檔
 │   └── manual-overrides.json            # 手動補充／覆寫片單（自動更新時會保留）
