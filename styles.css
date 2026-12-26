@@ -520,6 +520,47 @@ a {
   background: rgba(74, 222, 128, 0.2);
 }
 
+.apac-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+
+.apac-toggle-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.apac-toggle-btn.active {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.36);
+  color: #7dd3fc;
+  font-weight: 700;
+}
+
+.apac-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  flex-shrink: 0;
+}
+
+.apac-toggle-btn.active .toggle-count {
+  background: rgba(56, 189, 248, 0.2);
+}
+
 /* ==========================================================================
    Content Area & Transparency Strip
    ========================================================================== */
@@ -703,6 +744,26 @@ a {
   font-weight: 500;
 }
 
+.region-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.region-badge.scope-tw {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+}
+
+.region-badge.scope-apac {
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+}
+
 .countdown-badge {
   display: inline-flex;
   align-items: center;
@@ -836,6 +897,7 @@ a {
 .pill-btn:focus-visible,
 .seg-btn:focus-visible,
 .watchlist-toggle-btn:focus-visible,
+.apac-toggle-btn:focus-visible,
 .reset-btn:focus-visible {
   outline: 2px solid #93c5fd;
   outline-offset: 2px;
@@ -1093,7 +1155,8 @@ a {
 
   .secondary-filters {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 6px;
   }
 
   .seg-btn {
@@ -1101,7 +1164,8 @@ a {
     font-size: 0.8rem;
   }
 
-  .watchlist-toggle-btn {
+  .watchlist-toggle-btn,
+  .apac-toggle-btn {
     height: 34px;
     padding: 0 10px;
     font-size: 0.8rem;

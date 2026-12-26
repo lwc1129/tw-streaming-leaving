@@ -13,6 +13,7 @@
     type: "all",
     query: "",
     watchlistOnly: false,
+    includeApac: true,
     savedIds: new Set(),
   };
 
@@ -30,6 +31,8 @@
     typeFilters: document.getElementById("type-filters"),
     watchlistOnlyBtn: document.getElementById("watchlist-only-btn"),
     watchlistToggleCount: document.getElementById("watchlist-toggle-count"),
+    apacToggleBtn: document.getElementById("apac-toggle-btn"),
+    apacToggleCount: document.getElementById("apac-toggle-count"),
     coverageStrip: document.getElementById("coverage-strip"),
     resultsSummary: document.getElementById("results-summary"),
     cardsGrid: document.getElementById("cards-grid"),
@@ -95,6 +98,15 @@
       return { tier: "tier-soon", label: `剩 ${daysLeft} 天` };
     }
     return { tier: "tier-later", label: `剩 ${daysLeft} 天` };
+  }
+
+  function isApacItem(item) {
+    return item.regionScope === "APAC";
+  }
+
+  function getScopeVisibleItems() {
+    if (state.includeApac) return state.items;
+    return state.items.filter((item) => !isApacItem(item));
   }
 
   // =========================================================================
@@ -171,19 +183,20 @@
     const dtStamp = formatUtcTimestamp(new Date());
     const uid = `${item.id}@tw-streaming-leaving.pages.dev`;
 
+    const regionLabel = isApacItem(item) ? "亞太區 HK/SG 預警" : "台灣區";
     const summary = `[下架提醒] ${item.platform}《${item.titleZh}》將於 ${item.leaveDate} 下架`;
     const descLines = [
       `片名：${item.titleZh}${item.titleEn ? ` (${item.titleEn})` : ""}`,
       `平台：${item.platform}｜類型：${item.type}`,
-      `預計下架日：${item.leaveDate}（台灣區）`,
+      `預計下架日：${item.leaveDate}（${regionLabel}）`,
       `消息來源：${item.sourceName} (${item.sourceUrl})`,
-      "實際下架時間請以各平台 App 內官方公告為準。",
+      "台灣區實際下架時間請以各平台 App 內官方公告為準。",
     ];
 
     const icsLines = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Taiwan Streaming Leaving Radar//v0.1//ZH-TW",
+      "PRODID:-//Taiwan Streaming Leaving Radar//v0.2//ZH-TW",
       "CALSCALE:GREGORIAN",
       "METHOD:PUBLISH",
       "BEGIN:VEVENT",
@@ -253,8 +266,7 @@
   }
 
   function updateSavedCounters() {
-    // Only count IDs that exist in current active items
-    const activeIds = new Set(state.items.map((item) => item.id));
+    const activeIds = new Set(getScopeVisibleItems().map((item) => item.id));
     let activeSavedCount = 0;
     for (const id of state.savedIds) {
       if (activeIds.has(id)) activeSavedCount += 1;
@@ -264,9 +276,10 @@
   }
 
   function updatePlatformCounts() {
-    const counts = { all: state.items.length };
+    const visibleItems = getScopeVisibleItems();
+    const counts = { all: visibleItems.length };
     for (const p of PLATFORMS) counts[p] = 0;
-    for (const item of state.items) {
+    for (const item of visibleItems) {
       if (counts[item.platform] !== undefined) {
         counts[item.platform] += 1;
       }
@@ -277,20 +290,30 @@
       node.textContent = String(counts[key] ?? 0);
     });
 
-    const urgentCount = state.items.filter((item) => item.daysLeft <= 7).length;
-    el.statTotal.textContent = String(state.items.length);
+    const urgentCount = visibleItems.filter((item) => item.daysLeft <= 7).length;
+    el.statTotal.textContent = String(visibleItems.length);
     el.statUrgent.textContent = String(urgentCount);
+
+    const apacCount = state.items.filter(isApacItem).length;
+    if (el.apacToggleCount) {
+      el.apacToggleCount.textContent = String(apacCount);
+    }
   }
 
   function renderCoverageStrip() {
     const statusMap = state.data?.platformStatus || {};
-    const withData = [];
+    const visibleItems = getScopeVisibleItems();
+    const twPlatforms = [];
+    const apacPlatforms = [];
     const withoutData = [];
 
     for (const p of PLATFORMS) {
-      const count = state.items.filter((it) => it.platform === p).length;
-      if (count > 0) {
-        withData.push(`${p}（${count} 部）`);
+      const itemsForPlat = visibleItems.filter((it) => it.platform === p);
+      if (itemsForPlat.length > 0) {
+        const hasTw = itemsForPlat.some((it) => !isApacItem(it));
+        const hasApac = itemsForPlat.some(isApacItem);
+        if (hasTw) twPlatforms.push(`${p}（${itemsForPlat.length} 部）`);
+        else if (hasApac) apacPlatforms.push(`${p}（${itemsForPlat.length} 部）`);
       } else {
         const label = statusMap[p]?.label || p;
         withoutData.push(label);
@@ -309,12 +332,15 @@
 
     el.coverageStrip.innerHTML = "";
     const lead = document.createElement("strong");
-    lead.textContent = "台灣區公開下架公告現況：";
+    lead.textContent = "各平台資料覆蓋現況：";
     el.coverageStrip.appendChild(lead);
 
     const parts = [];
-    if (withData.length > 0) {
-      parts.push(`已收錄 ${withData.join("、")}`);
+    if (twPlatforms.length > 0) {
+      parts.push(`台灣確認 ${twPlatforms.join("、")}`);
+    }
+    if (apacPlatforms.length > 0) {
+      parts.push(`亞太預警 (HK/SG) ${apacPlatforms.join("、")}`);
     }
     if (withoutData.length > 0) {
       parts.push(`${withoutData.join("、")} 本期暫無公開公告下架片單`);
@@ -339,7 +365,7 @@
 
   function getFilteredItems() {
     const q = state.query.trim().toLowerCase();
-    return state.items.filter((item) => {
+    return getScopeVisibleItems().filter((item) => {
       if (state.platform !== "all" && item.platform !== state.platform) return false;
       if (state.type !== "all" && item.type !== state.type) return false;
       if (state.watchlistOnly && !state.savedIds.has(item.id)) return false;
@@ -356,6 +382,7 @@
   function buildCardElement(item) {
     const urgency = getUrgencyMeta(item.daysLeft);
     const isSaved = state.savedIds.has(item.id);
+    const isApac = isApacItem(item);
 
     const article = document.createElement("article");
     article.className = `media-card ${urgency.tier}`;
@@ -378,6 +405,14 @@
     typeBadge.textContent = item.year ? `${item.type} · ${item.year}` : item.type;
     badges.appendChild(typeBadge);
 
+    const regionBadge = document.createElement("span");
+    regionBadge.className = `region-badge ${isApac ? "scope-apac" : "scope-tw"}`;
+    regionBadge.textContent = isApac ? "亞太預警 HK/SG" : "台灣確認";
+    if (isApac) {
+      regionBadge.title = "香港／新加坡同步即將下架預警，台灣區請以平台 App 標示為準";
+    }
+    badges.appendChild(regionBadge);
+
     const countdownBadge = document.createElement("span");
     countdownBadge.className = `countdown-badge mono ${urgency.tier}`;
     countdownBadge.textContent = urgency.label;
@@ -394,7 +429,7 @@
     titleZh.textContent = item.titleZh;
     body.appendChild(titleZh);
 
-    if (item.titleEn) {
+    if (item.titleEn && item.titleEn !== item.titleZh) {
       const titleEn = document.createElement("p");
       titleEn.className = "card-title-en";
       titleEn.textContent = item.titleEn;
@@ -494,6 +529,8 @@
   }
 
   function renderCards() {
+    updatePlatformCounts();
+    updateSavedCounters();
     renderCoverageStrip();
     const filtered = getFilteredItems();
 
@@ -520,9 +557,14 @@
   function renderEmptyStateCopy() {
     const statusMap = state.data?.platformStatus || {};
     const platInfo = state.platform !== "all" ? statusMap[state.platform] : null;
-    const platformHasNoItems =
-      state.platform !== "all" &&
-      state.items.filter((it) => it.platform === state.platform).length === 0;
+    const allItemsForPlatform =
+      state.platform !== "all"
+        ? state.items.filter((it) => it.platform === state.platform)
+        : [];
+    const visibleItemsForPlatform =
+      state.platform !== "all"
+        ? getScopeVisibleItems().filter((it) => it.platform === state.platform)
+        : [];
 
     if (state.watchlistOnly && state.savedIds.size === 0) {
       el.emptyTitle.textContent = "你尚未標記任何追劇清單";
@@ -532,7 +574,27 @@
       return;
     }
 
-    if (platformHasNoItems && !state.query.trim() && !state.watchlistOnly) {
+    if (
+      state.platform !== "all" &&
+      !state.includeApac &&
+      allItemsForPlatform.length > 0 &&
+      visibleItemsForPlatform.length === 0 &&
+      !state.query.trim() &&
+      !state.watchlistOnly
+    ) {
+      el.emptyTitle.textContent = `${platInfo?.label || state.platform}：目前僅有亞太區預警片單`;
+      el.emptyDesc.textContent =
+        `已關閉「含亞太預警」，目前隱藏了 ${allItemsForPlatform.length} 筆來自香港／新加坡同步的即將下架預警。開啟「含亞太預警」即可查看。`;
+      el.resetFiltersBtn.textContent = "開啟亞太預警並顯示";
+      return;
+    }
+
+    if (
+      state.platform !== "all" &&
+      visibleItemsForPlatform.length === 0 &&
+      !state.query.trim() &&
+      !state.watchlistOnly
+    ) {
       el.emptyTitle.textContent = `${platInfo?.label || state.platform}：本期暫無公開公告下架片單`;
       el.emptyDesc.textContent =
         platInfo?.note ||
@@ -543,7 +605,7 @@
 
     el.emptyTitle.textContent = "找不到符合篩選條件的片單";
     el.emptyDesc.textContent =
-      "試著調整關鍵字、切換類型或平台篩選條件，即可查看目前台灣區 30 天內即將下架的作品。";
+      "試著調整關鍵字、切換類型或平台篩選條件，即可查看目前 30 天內即將下架的作品。";
     el.resetFiltersBtn.textContent = "重設篩選條件";
   }
 
@@ -566,6 +628,11 @@
 
     el.watchlistOnlyBtn.classList.toggle("active", state.watchlistOnly);
     el.watchlistOnlyBtn.setAttribute("aria-pressed", String(state.watchlistOnly));
+
+    if (el.apacToggleBtn) {
+      el.apacToggleBtn.classList.toggle("active", state.includeApac);
+      el.apacToggleBtn.setAttribute("aria-pressed", String(state.includeApac));
+    }
   }
 
   function bindEvents() {
@@ -591,6 +658,14 @@
       renderCards();
     });
 
+    if (el.apacToggleBtn) {
+      el.apacToggleBtn.addEventListener("click", () => {
+        state.includeApac = !state.includeApac;
+        syncFilterButtons();
+        renderCards();
+      });
+    }
+
     el.searchInput.addEventListener("input", () => {
       state.query = el.searchInput.value;
       el.clearSearchBtn.hidden = state.query.length === 0;
@@ -606,10 +681,17 @@
     });
 
     el.resetFiltersBtn.addEventListener("click", () => {
+      if (!state.includeApac && state.platform !== "all") {
+        state.includeApac = true;
+        syncFilterButtons();
+        renderCards();
+        return;
+      }
       state.platform = "all";
       state.type = "all";
       state.query = "";
       state.watchlistOnly = false;
+      state.includeApac = true;
       el.searchInput.value = "";
       el.clearSearchBtn.hidden = true;
       syncFilterButtons();
@@ -634,20 +716,23 @@
       const todayIso = getTodayTaipeiIso();
       el.lastUpdatedDate.textContent = data.lastUpdated || todayIso;
 
-      // Compute daysLeft in Asia/Taipei, keep upcoming items (daysLeft >= 0), sort soonest first
+      // Normalize legacy "Max" -> "HBO Max", compute daysLeft in Asia/Taipei, keep upcoming items
       state.items = (data.items || [])
         .map((item) => ({
           ...item,
+          platform: item.platform === "Max" ? "HBO Max" : item.platform,
+          regionScope: item.regionScope || "TW",
           daysLeft: calcDaysLeft(item.leaveDate, todayIso),
         }))
         .filter((item) => item.daysLeft >= 0)
         .sort((a, b) => {
           if (a.daysLeft !== b.daysLeft) return a.daysLeft - b.daysLeft;
+          if (a.regionScope !== b.regionScope) {
+            return a.regionScope === "TW" ? -1 : 1;
+          }
           return a.titleZh.localeCompare(b.titleZh, "zh-Hant");
         });
 
-      updatePlatformCounts();
-      updateSavedCounters();
       renderSources();
       renderCards();
     } catch (err) {
