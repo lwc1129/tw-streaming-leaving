@@ -170,19 +170,17 @@
     return `${y}${m}${d}T${hh}${mm}${ss}Z`;
   }
 
-  function downloadIcs(item) {
+  function getReminderDateIso(leaveDate) {
     const todayIso = getTodayTaipeiIso();
-    const threeDaysBefore = shiftIsoDate(item.leaveDate, -3);
-    // If 3 days before is already in the past, clamp reminder to today
-    const reminderDateIso = threeDaysBefore < todayIso ? todayIso : threeDaysBefore;
-    const compactDate = reminderDateIso.replace(/-/g, "");
+    const threeDaysBefore = shiftIsoDate(leaveDate, -3);
+    const clamped = threeDaysBefore < todayIso;
+    return {
+      reminderDateIso: clamped ? todayIso : threeDaysBefore,
+      clamped,
+    };
+  }
 
-    // 20:00 Asia/Taipei (UTC+8) = 12:00 UTC
-    const dtStart = `${compactDate}T120000Z`;
-    const dtEnd = `${compactDate}T123000Z`;
-    const dtStamp = formatUtcTimestamp(new Date());
-    const uid = `${item.id}@tw-streaming-leaving.pages.dev`;
-
+  function buildEventDetails(item) {
     const regionLabel = isApacItem(item) ? "亞太區 HK/SG 預警" : "台灣區";
     const summary = `[下架提醒] ${item.platform}《${item.titleZh}》將於 ${item.leaveDate} 下架`;
     const descLines = [
@@ -192,6 +190,36 @@
       `消息來源：${item.sourceName} (${item.sourceUrl})`,
       "台灣區實際下架時間請以各平台 App 內官方公告為準。",
     ];
+    return { summary, description: descLines.join("\n") };
+  }
+
+  function buildGoogleCalendarUrl(item) {
+    const { reminderDateIso } = getReminderDateIso(item.leaveDate);
+    const compactDate = reminderDateIso.replace(/-/g, "");
+    // 20:00–20:30 Asia/Taipei (UTC+8) = 12:00–12:30 UTC
+    const dates = `${compactDate}T120000Z/${compactDate}T123000Z`;
+    const { summary, description } = buildEventDetails(item);
+    const params = new URLSearchParams({
+      action: "TEMPLATE",
+      text: summary,
+      dates,
+      ctz: "Asia/Taipei",
+      details: description,
+    });
+    return `https://calendar.google.com/calendar/render?${params.toString()}`;
+  }
+
+  function downloadIcs(item) {
+    const { reminderDateIso, clamped } = getReminderDateIso(item.leaveDate);
+    const compactDate = reminderDateIso.replace(/-/g, "");
+
+    // 20:00 Asia/Taipei (UTC+8) = 12:00 UTC
+    const dtStart = `${compactDate}T120000Z`;
+    const dtEnd = `${compactDate}T123000Z`;
+    const dtStamp = formatUtcTimestamp(new Date());
+    const uid = `${item.id}@tw-streaming-leaving.pages.dev`;
+
+    const { summary, description } = buildEventDetails(item);
 
     const icsLines = [
       "BEGIN:VCALENDAR",
@@ -205,7 +233,7 @@
       `DTSTART:${dtStart}`,
       `DTEND:${dtEnd}`,
       `SUMMARY:${escapeIcsText(summary)}`,
-      `DESCRIPTION:${escapeIcsText(descLines.join("\n"))}`,
+      `DESCRIPTION:${escapeIcsText(description)}`,
       `URL:${item.sourceUrl}`,
       "BEGIN:VALARM",
       "ACTION:DISPLAY",
@@ -229,10 +257,9 @@
     document.body.removeChild(link);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    const reminderNote =
-      threeDaysBefore < todayIso
-        ? `已下載行事曆（提醒設於今日 ${reminderDateIso} 20:00）`
-        : `已下載行事曆（下架前 3 天 ${reminderDateIso} 20:00 提醒）`;
+    const reminderNote = clamped
+      ? `已下載行事曆（提醒設於今日 ${reminderDateIso} 20:00）`
+      : `已下載行事曆（下架前 3 天 ${reminderDateIso} 20:00 提醒）`;
     showToast(reminderNote);
   }
 
@@ -483,21 +510,32 @@
     `;
     saveBtn.addEventListener("click", () => toggleSaved(item.id, item.titleZh));
 
-    const icsBtn = document.createElement("button");
-    icsBtn.type = "button";
-    icsBtn.className = "action-btn";
-    icsBtn.dataset.action = "download-ics";
-    icsBtn.title = "下載 .ics 行事曆提醒（預設下架前 3 天）";
-    icsBtn.innerHTML = `
+    const gcalLink = document.createElement("a");
+    gcalLink.className = "action-btn";
+    gcalLink.href = buildGoogleCalendarUrl(item);
+    gcalLink.target = "_blank";
+    gcalLink.rel = "noopener noreferrer";
+    gcalLink.dataset.action = "google-calendar";
+    gcalLink.title = "開啟 Google 日曆預填提醒（預設下架前 3 天，按儲存即可）";
+    gcalLink.innerHTML = `
       <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
         <rect x="2.75" y="3.75" width="12.5" height="11.5" rx="2" stroke="currentColor" stroke-width="1.5"/>
-        <path d="M6 2.25V4.75M12 2.25V4.75M2.75 7.25H15.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M6 2.25V4.75M12 2.25V4.75M2.75 7.25H15.25M9 9.5V13M7.25 11.25H10.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
       </svg>
-      <span>加入行事曆</span>
+      <span>Google 日曆</span>
     `;
+
+    const icsBtn = document.createElement("button");
+    icsBtn.type = "button";
+    icsBtn.className = "action-btn action-ics";
+    icsBtn.dataset.action = "download-ics";
+    icsBtn.title = "下載 Apple / Outlook 通用行事曆檔 (.ics)";
+    icsBtn.setAttribute("aria-label", `下載《${item.titleZh}》.ics 行事曆檔`);
+    icsBtn.innerHTML = `<span>.ics</span>`;
     icsBtn.addEventListener("click", () => downloadIcs(item));
 
     actions.appendChild(saveBtn);
+    actions.appendChild(gcalLink);
     actions.appendChild(icsBtn);
 
     const footerWrap = document.createElement("div");

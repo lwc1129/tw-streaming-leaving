@@ -866,7 +866,7 @@ a {
 
 .card-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
   gap: 8px;
 }
 
@@ -883,9 +883,19 @@ a {
   color: var(--text-primary);
   font-size: 0.8125rem;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+
+.action-btn.action-ics {
+  padding: 8px 10px;
+  color: var(--text-secondary);
+}
+
+.action-btn.action-ics:hover {
+  color: var(--text-primary);
 }
 
 .action-btn:hover {
