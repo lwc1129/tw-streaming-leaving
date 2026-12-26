@@ -323,6 +323,124 @@ async function fetchEnjoyMovieNetflixTw(todayIso, existingByTitleZh) {
 }
 
 // ===========================================================================
+// Deduplication & Season Collapsing
+// ===========================================================================
+
+function extractSeasonNumber(item) {
+  const enMatch = String(item.titleEn || "").match(/\(Season\s+(\d+)\)\s*$/i);
+  if (enMatch) return Number(enMatch[1]);
+  const zhMatch = String(item.titleZh || "").match(/（第\s*(\d+)\s*季）\s*$/);
+  if (zhMatch) return Number(zhMatch[1]);
+  const idMatch = String(item.id || "").match(/-s(\d+)-\d{8}$/);
+  if (idMatch) return Number(idMatch[1]);
+  return null;
+}
+
+function stripSeasonSuffixEn(title) {
+  return String(title || "")
+    .replace(/\s*\(Seasons?\s+\d+(?:[–\-～,、]\d+)*\)\s*$/i, "")
+    .trim();
+}
+
+function stripSeasonSuffixZh(title) {
+  return String(title || "")
+    .replace(/（第\s*\d+(?:[–\-～,、]\d+)*\s*季）\s*$/, "")
+    .trim();
+}
+
+function getShowDedupeKey(item) {
+  const motnMatch = String(item.sourceUrl || "").match(/movieofthenight\.com\/show\/(\d+)/);
+  if (motnMatch) {
+    return `${item.platform}|motn:${motnMatch[1]}|${item.leaveDate}`;
+  }
+  const baseEn = stripSeasonSuffixEn(item.titleEn).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const baseZh = stripSeasonSuffixZh(item.titleZh).toLowerCase().replace(/\s+/g, "");
+  return `${item.platform}|${baseEn || baseZh}|${item.leaveDate}`;
+}
+
+function formatSeasonRangeZh(nums) {
+  if (nums.length === 1) return `（第 ${nums[0]} 季）`;
+  const isConsecutive = nums.every((n, i) => i === 0 || n === nums[i - 1] + 1);
+  if (isConsecutive) return `（第 ${nums[0]}～${nums[nums.length - 1]} 季）`;
+  return `（第 ${nums.join("、")} 季）`;
+}
+
+function formatSeasonRangeEn(nums) {
+  if (nums.length === 1) return ` (Season ${nums[0]})`;
+  const isConsecutive = nums.every((n, i) => i === 0 || n === nums[i - 1] + 1);
+  if (isConsecutive) return ` (Seasons ${nums[0]}–${nums[nums.length - 1]})`;
+  return ` (Seasons ${nums.join(", ")})`;
+}
+
+function scoreItemPriority(item, overrideIds) {
+  let score = 0;
+  if (overrideIds.has(item.id)) score += 1000;
+  if (item.regionScope === "TW") score += 100;
+  if (/[\u4e00-\u9fff]/.test(item.titleZh || "")) score += 10;
+  if (item.note && !item.note.includes("亞太區下架預警（實際日期")) score += 5;
+  return score;
+}
+
+function deduplicateAndCollapseItems(items, overrideIds) {
+  const groups = new Map();
+  for (const item of items) {
+    const key = getShowDedupeKey(item);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  }
+
+  const result = [];
+  for (const group of groups.values()) {
+    if (group.length === 1) {
+      result.push(group[0]);
+      continue;
+    }
+
+    const wholeShowItems = group.filter((it) => extractSeasonNumber(it) === null);
+    if (wholeShowItems.length > 0) {
+      // Whole show is leaving on this date: keep the best whole-show entry and drop season duplicates
+      wholeShowItems.sort(
+        (a, b) => scoreItemPriority(b, overrideIds) - scoreItemPriority(a, overrideIds)
+      );
+      result.push(wholeShowItems[0]);
+      continue;
+    }
+
+    // Only specific seasons are leaving on this date: collapse multiple seasons into 1 clean card
+    const seasonEntries = group
+      .map((it) => ({ item: it, season: extractSeasonNumber(it) }))
+      .filter((e) => e.season !== null);
+
+    const uniqueSeasons = [...new Set(seasonEntries.map((e) => e.season))].sort((a, b) => a - b);
+    const best = [...group].sort(
+      (a, b) => scoreItemPriority(b, overrideIds) - scoreItemPriority(a, overrideIds)
+    )[0];
+
+    if (uniqueSeasons.length <= 1) {
+      result.push(best);
+      continue;
+    }
+
+    const baseZh = stripSeasonSuffixEn(stripSeasonSuffixZh(best.titleZh));
+    const baseEn = stripSeasonSuffixEn(stripSeasonSuffixZh(best.titleEn));
+    const isSameTitle = !baseEn || baseZh === baseEn;
+    const seasonSlug = `s${uniqueSeasons[0]}-${uniqueSeasons[uniqueSeasons.length - 1]}`;
+    const collapsedId = `${slugify(best.platform)}-${slugify(baseEn || baseZh)}-${seasonSlug}-${best.leaveDate.replace(/-/g, "")}`;
+
+    result.push({
+      ...best,
+      id: collapsedId,
+      titleZh: isSameTitle
+        ? `${baseEn}${formatSeasonRangeEn(uniqueSeasons)}`
+        : `${baseZh}${formatSeasonRangeZh(uniqueSeasons)}`,
+      titleEn: baseEn ? `${baseEn}${formatSeasonRangeEn(uniqueSeasons)}` : best.titleEn,
+    });
+  }
+
+  return result;
+}
+
+// ===========================================================================
 // Main Merge & Write Pipeline
 // ===========================================================================
 
@@ -391,10 +509,12 @@ async function main() {
   }
 
   // Always apply manual overrides on top (highest priority)
+  const overrideIds = new Set();
   for (const raw of overridesData.items || []) {
     if (!raw.id || !raw.leaveDate) continue;
     const diff = daysBetween(raw.leaveDate, todayIso);
     if (diff < 0) continue;
+    overrideIds.add(raw.id);
     mergedById.set(raw.id, {
       ...raw,
       platform: raw.platform === "Max" ? "HBO Max" : raw.platform,
@@ -402,11 +522,13 @@ async function main() {
     });
   }
 
-  const finalItems = [...mergedById.values()].sort((a, b) => {
-    if (a.leaveDate !== b.leaveDate) return a.leaveDate.localeCompare(b.leaveDate);
-    if (a.regionScope !== b.regionScope) return a.regionScope === "TW" ? -1 : 1;
-    return a.titleZh.localeCompare(b.titleZh, "zh-Hant");
-  });
+  const finalItems = deduplicateAndCollapseItems([...mergedById.values()], overrideIds).sort(
+    (a, b) => {
+      if (a.leaveDate !== b.leaveDate) return a.leaveDate.localeCompare(b.leaveDate);
+      if (a.regionScope !== b.regionScope) return a.regionScope === "TW" ? -1 : 1;
+      return a.titleZh.localeCompare(b.titleZh, "zh-Hant");
+    }
+  );
 
   if (finalItems.length === 0) {
     throw new Error("安全保護觸發：合併後結果為 0 筆，中止寫入以防清空網站。");
