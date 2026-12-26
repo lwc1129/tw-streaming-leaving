@@ -110,6 +110,16 @@
   }
 
   // =========================================================================
+  // Analytics (GA4)
+  // =========================================================================
+
+  function trackEvent(eventName, params = {}) {
+    if (typeof window.gtag === "function") {
+      window.gtag("event", eventName, params);
+    }
+  }
+
+  // =========================================================================
   // LocalStorage Watchlist
   // =========================================================================
 
@@ -135,14 +145,20 @@
     }
   }
 
-  function toggleSaved(itemId, titleZh) {
-    if (state.savedIds.has(itemId)) {
-      state.savedIds.delete(itemId);
-      showToast(`已從追劇清單移除《${titleZh}》`);
+  function toggleSaved(item) {
+    const isRemoving = state.savedIds.has(item.id);
+    if (isRemoving) {
+      state.savedIds.delete(item.id);
+      showToast(`已從追劇清單移除《${item.titleZh}》`);
     } else {
-      state.savedIds.add(itemId);
-      showToast(`已加入我在追 / 待看：《${titleZh}》`);
+      state.savedIds.add(item.id);
+      showToast(`已加入我在追 / 待看：《${item.titleZh}》`);
     }
+    trackEvent("toggle_watchlist_item", {
+      action: isRemoving ? "remove" : "add",
+      platform: item.platform,
+      title: item.titleZh,
+    });
     saveWatchlist();
     updateSavedCounters();
     renderCards();
@@ -417,6 +433,13 @@
         <path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     `;
+    sourceLink.addEventListener("click", () => {
+      trackEvent("click_source", {
+        platform: item.platform,
+        source_name: item.sourceName,
+        title: item.titleZh,
+      });
+    });
 
     metaRow.appendChild(dateSpan);
     metaRow.appendChild(sourceLink);
@@ -436,7 +459,7 @@
       </svg>
       <span>${isSaved ? "已在追劇清單" : "我在追 / 待看"}</span>
     `;
-    saveBtn.addEventListener("click", () => toggleSaved(item.id, item.titleZh));
+    saveBtn.addEventListener("click", () => toggleSaved(item));
 
     const gcalLink = document.createElement("a");
     gcalLink.className = "action-btn";
@@ -452,6 +475,13 @@
       </svg>
       <span>加入 Google 日曆</span>
     `;
+    gcalLink.addEventListener("click", () => {
+      trackEvent("add_google_calendar", {
+        platform: item.platform,
+        title: item.titleZh,
+        leave_date: item.leaveDate,
+      });
+    });
 
     actions.appendChild(saveBtn);
     actions.appendChild(gcalLink);
@@ -596,6 +626,7 @@
       const btn = e.target.closest(".pill-btn");
       if (!btn) return;
       state.platform = btn.dataset.platform;
+      trackEvent("filter_platform", { platform: state.platform });
       syncFilterButtons();
       renderCards();
     });
@@ -604,6 +635,7 @@
       const btn = e.target.closest(".seg-btn");
       if (!btn) return;
       state.type = btn.dataset.type;
+      trackEvent("filter_type", { media_type: state.type });
       syncFilterButtons();
       renderCards();
     });
@@ -617,6 +649,7 @@
     if (el.apacToggleBtn) {
       el.apacToggleBtn.addEventListener("click", () => {
         state.includeApac = !state.includeApac;
+        trackEvent("toggle_apac", { enabled: state.includeApac });
         syncFilterButtons();
         renderCards();
       });
