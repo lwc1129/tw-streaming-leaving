@@ -1,8 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#141820"/>
-  <circle cx="32" cy="32" r="22" stroke="#2D3748" stroke-width="2.5"/>
-  <circle cx="32" cy="32" r="14" stroke="#E53946" stroke-width="2.5" stroke-opacity="0.75"/>
-  <path d="M32 32L47 19" stroke="#FF6B75" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="32" cy="32" r="4" fill="#F5F6F8"/>
-  <circle cx="47" cy="19" r="3.5" fill="#E53946"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Deep obsidian backdrop with subtle ambient glow -->
+    <radialGradient id="bg" cx="68%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#271319" />
+      <stop offset="46%" stop-color="#121620" />
+      <stop offset="100%" stop-color="#090B0E" />
+    </radialGradient>
+
+    <!-- Radar sweep wedge gradient -->
+    <linearGradient id="sweepGrad" x1="256" y1="256" x2="395" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E53946" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#FF5462" stop-opacity="0.34" />
+    </linearGradient>
+
+    <!-- Countdown arc gradient (amber warning -> urgent crimson) -->
+    <linearGradient id="arcGrad" x1="112" y1="360" x2="386" y2="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B" />
+      <stop offset="45%" stop-color="#F04438" />
+      <stop offset="100%" stop-color="#FF5263" />
+    </linearGradient>
+
+    <!-- Play button fill -->
+    <linearGradient id="playGrad" x1="216" y1="186" x2="322" y2="324" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E2E8F0" />
+    </linearGradient>
+
+    <!-- Soft glow filter for urgent radar blip -->
+    <filter id="redGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="12" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Subtle drop shadow for play triangle -->
+    <filter id="playShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.45" />
+    </filter>
+  </defs>
+
+  <!-- Full-bleed opaque square (iOS/Android apply their own icon masks) -->
+  <rect width="512" height="512" fill="url(#bg)" />
+
+  <!-- Subtle outer & inner radar guide rings -->
+  <circle cx="256" cy="256" r="186" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="2" />
+  <circle cx="256" cy="256" r="154" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="18" />
+  <circle cx="256" cy="256" r="110" fill="none" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="2" stroke-dasharray="6 10" />
+
+  <!-- Radar sweep sector in top-right quadrant -->
+  <path d="M 256 256 L 256 102 A 154 154 0 0 1 365 147 Z" fill="url(#sweepGrad)" />
+
+  <!-- Urgent countdown progress arc (~280 deg, leaving final slice open) -->
+  <!-- Radius 154, circumference = 967.61; start at 12 o'clock (-90deg), sweep ~275deg clockwise -->
+  <circle
+    cx="256"
+    cy="256"
+    r="154"
+    fill="none"
+    stroke="url(#arcGrad)"
+    stroke-width="24"
+    stroke-linecap="round"
+    stroke-dasharray="730 968"
+    transform="rotate(-45 256 256)"
+  />
+
+  <!-- Radar leading-edge pulse dot at top-right (-45 deg -> x=364.9, y=147.1) -->
+  <circle cx="365" cy="147" r="24" fill="#FF4757" fill-opacity="0.28" filter="url(#redGlow)" />
+  <circle cx="365" cy="147" r="13" fill="#FF5A67" stroke="#FFF1F2" stroke-width="4" />
+
+  <!-- Center streaming Play triangle (centered at y=256, optically shifted right) -->
+  <path
+    d="M 224 198 C 224 189.2 233.6 183.8 241.1 188.4 L 331.5 246.4 C 338.6 250.9 338.6 261.1 331.5 265.6 L 241.1 323.6 C 233.6 328.2 224 322.8 224 314 Z"
+    fill="url(#playGrad)"
+    filter="url(#playShadow)"
+  />
 </svg>
