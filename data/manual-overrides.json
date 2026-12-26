@@ -1,4 +1,18 @@
 {
   "notes": "手動補充或覆寫台灣區已確認之下架片單；自動更新腳本合併時會保留此檔案中尚未過期的項目。",
-  "items": []
+  "items": [
+    {
+      "id": "hbomax-the-big-bang-theory-20261231",
+      "titleZh": "宅男行不行",
+      "titleEn": "The Big Bang Theory",
+      "platform": "HBO Max",
+      "type": "影集",
+      "regionScope": "TW",
+      "leaveDate": "2026-12-31",
+      "year": 2007,
+      "note": "全 12 季｜台灣區 HBO Max App 顯示「將於星期四下架」，與香港／新加坡 12/31 同步",
+      "sourceName": "台灣 App 實測 / Movie of the Night",
+      "sourceUrl": "https://www.movieofthenight.com/show/3?country=hk"
+    }
+  ]
 }

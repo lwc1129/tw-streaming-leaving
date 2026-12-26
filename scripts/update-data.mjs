@@ -124,91 +124,108 @@ async function fetchMotnApacExpiring(todayIso, existingByTitleEn) {
       };
 
   const catalogs = "hbo.subscription,disney.subscription,apple.subscription";
-  const maxPages = 6; // up to 150 changes (25 per page)
-  let cursor = null;
+  const itemTypes = ["show", "season"];
+  const maxPages = 6; // up to 150 changes per itemType
   const collected = new Map();
   const tmdbCache = new Map();
 
-  for (let page = 1; page <= maxPages; page += 1) {
-    const params = new URLSearchParams({
-      country: MOTN_COUNTRY,
-      change_type: "expiring",
-      item_type: "show",
-      catalogs,
-      order_direction: "asc",
-      output_language: "en",
-    });
-    if (cursor) params.set("cursor", cursor);
+  for (const itemType of itemTypes) {
+    let cursor = null;
 
-    const url = `${baseHost}/changes?${params.toString()}`;
-    console.log(`[MOTN] Fetching page ${page}...`);
-    const res = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
-    if (!res.ok) {
-      const body = await res.text().catch(() => "");
-      throw new Error(`MOTN HTTP ${res.status}: ${body.slice(0, 200)}`);
-    }
+    for (let page = 1; page <= maxPages; page += 1) {
+      const params = new URLSearchParams({
+        country: MOTN_COUNTRY,
+        change_type: "expiring",
+        item_type: itemType,
+        catalogs,
+        order_direction: "asc",
+        output_language: "en",
+      });
+      if (cursor) params.set("cursor", cursor);
 
-    const payload = await res.json();
-    const changes = payload.changes || [];
-    const showsMap = payload.shows || {};
-
-    let reachedBeyondWindow = false;
-
-    for (const ch of changes) {
-      if (!ch.timestamp) continue;
-      const leaveDate = unixToTaipeiIso(ch.timestamp);
-      const diff = daysBetween(leaveDate, todayIso);
-      if (diff < 0) continue;
-      if (diff > COVERAGE_DAYS) {
-        reachedBeyondWindow = true;
-        continue;
+      const url = `${baseHost}/changes?${params.toString()}`;
+      console.log(`[MOTN] Fetching ${itemType} page ${page}...`);
+      const res = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
+      if (!res.ok) {
+        const body = await res.text().catch(() => "");
+        throw new Error(`MOTN HTTP ${res.status}: ${body.slice(0, 200)}`);
       }
 
-      const serviceId = ch.service?.id;
-      const platform = SERVICE_MAP[serviceId];
-      if (!platform || platform === "Netflix") continue;
+      const payload = await res.json();
+      const changes = payload.changes || [];
+      const showsMap = payload.shows || {};
 
-      const show = showsMap[ch.showId];
-      if (!show) continue;
+      let reachedBeyondWindow = false;
 
-      const titleEn = show.title || show.originalTitle || "";
-      const existingMatch = existingByTitleEn.get(titleEn.toLowerCase());
-      let titleZh = existingMatch?.titleZh || null;
-
-      if (!titleZh && show.tmdbId && TMDB_API_KEY) {
-        if (!tmdbCache.has(show.tmdbId)) {
-          tmdbCache.set(show.tmdbId, await fetchTmdbZhTitle(show.tmdbId));
+      for (const ch of changes) {
+        if (!ch.timestamp) continue;
+        const leaveDate = unixToTaipeiIso(ch.timestamp);
+        const diff = daysBetween(leaveDate, todayIso);
+        if (diff < 0) continue;
+        if (diff > COVERAGE_DAYS) {
+          reachedBeyondWindow = true;
+          continue;
         }
-        titleZh = tmdbCache.get(show.tmdbId);
+
+        const serviceId = ch.service?.id;
+        const platform = SERVICE_MAP[serviceId];
+        if (!platform || platform === "Netflix") continue;
+
+        const show = showsMap[ch.showId];
+        if (!show) continue;
+
+        const baseTitleEn = show.title || show.originalTitle || "";
+        const seasonSuffixEn = itemType === "season" && ch.season ? ` (Season ${ch.season})` : "";
+        const seasonSuffixZh = itemType === "season" && ch.season ? `（第 ${ch.season} 季）` : "";
+        const titleEn = `${baseTitleEn}${seasonSuffixEn}`;
+
+        const existingMatch =
+          existingByTitleEn.get(titleEn.toLowerCase()) ||
+          existingByTitleEn.get(baseTitleEn.toLowerCase());
+        let titleZh = existingByTitleEn.get(titleEn.toLowerCase())?.titleZh || null;
+
+        if (!titleZh && existingMatch?.titleZh) {
+          const cleanBaseZh = existingMatch.titleZh.replace(/（第\s*\d+\s*季）$/, "");
+          titleZh = `${cleanBaseZh}${seasonSuffixZh}`;
+        }
+
+        if (!titleZh && show.tmdbId && TMDB_API_KEY) {
+          if (!tmdbCache.has(show.tmdbId)) {
+            tmdbCache.set(show.tmdbId, await fetchTmdbZhTitle(show.tmdbId));
+          }
+          const tmdbZh = tmdbCache.get(show.tmdbId);
+          if (tmdbZh) titleZh = `${tmdbZh}${seasonSuffixZh}`;
+        }
+
+        const type = show.showType === "series" || itemType === "season" ? "影集" : "電影";
+        const year = show.releaseYear || show.firstAirYear || null;
+        const seasonSlug = itemType === "season" && ch.season ? `-s${ch.season}` : "";
+        const itemId = `${slugify(platform)}-${slugify(baseTitleEn || show.id)}${seasonSlug}-${leaveDate.replace(/-/g, "")}`;
+
+        if (!collected.has(itemId)) {
+          collected.set(itemId, {
+            id: itemId,
+            titleZh: titleZh || titleEn,
+            titleEn,
+            platform,
+            type,
+            regionScope: "APAC",
+            leaveDate,
+            ...(year ? { year } : {}),
+            note:
+              existingByTitleEn.get(titleEn.toLowerCase())?.note ||
+              `香港／新加坡 ${platform} 亞太區下架預警（實際日期請以台灣區 App 為準）`,
+            sourceName: "Movie of the Night",
+            sourceUrl: `https://www.movieofthenight.com/show/${show.id}?country=${MOTN_COUNTRY}`,
+          });
+        }
       }
 
-      const type = show.showType === "series" ? "影集" : "電影";
-      const year = show.releaseYear || show.firstAirYear || null;
-      const itemId = `${slugify(platform)}-${slugify(titleEn || show.id)}-${leaveDate.replace(/-/g, "")}`;
-
-      if (!collected.has(itemId)) {
-        collected.set(itemId, {
-          id: itemId,
-          titleZh: titleZh || titleEn,
-          titleEn,
-          platform,
-          type,
-          regionScope: "APAC",
-          leaveDate,
-          ...(year ? { year } : {}),
-          note:
-            existingMatch?.note ||
-            `香港／新加坡 ${platform} 亞太區下架預警（實際日期請以台灣區 App 為準）`,
-          sourceName: "Movie of the Night",
-          sourceUrl: `https://www.movieofthenight.com/show/${show.id}?country=${MOTN_COUNTRY}`,
-        });
+      if (reachedBeyondWindow || !payload.hasMore || !payload.nextCursor) {
+        break;
       }
+      cursor = payload.nextCursor;
     }
-
-    if (reachedBeyondWindow || !payload.hasMore || !payload.nextCursor) {
-      break;
-    }
-    cursor = payload.nextCursor;
   }
 
   const items = [...collected.values()];
