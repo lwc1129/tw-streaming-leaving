@@ -1,33 +1,33 @@
 {
-  "lastUpdated": "2026-12-27",
+  "lastUpdated": "2026-12-28",
   "region": "TW",
   "coverageDays": 30,
   "platformStatus": {
     "Netflix": {
       "label": "Netflix",
       "hasData": true,
-      "checkedDate": "2026-12-27",
+      "checkedDate": "2026-12-28",
       "note": "已彙整台灣區未來 30 天內公開追蹤之即將下架熱門影集與電影（來源：Enjoy Movie、awwrated、風傳媒）。"
     },
     "HBO Max": {
       "label": "HBO Max",
       "hasData": true,
-      "checkedDate": "2026-12-27",
+      "checkedDate": "2026-12-28",
       "note": "已收錄 HBO Max 未來 30 天內即將下架片單，實際異動請以台灣區 App 公告為準。"
     },
     "Disney+": {
       "label": "Disney+",
       "hasData": false,
-      "checkedDate": "2026-12-27",
+      "checkedDate": "2026-12-28",
       "emptyTitle": "本期暫無公開公告下架片單",
-      "note": "截至 2026/12/27，Disney+ 台灣區與港星亞太區（Movie of the Night）均查無未來 30 天之公開下架清單，實際異動請以平台 App 內公告為準。"
+      "note": "截至 2026/12/28，Disney+ 台灣區與港星亞太區（Movie of the Night）均查無未來 30 天之公開下架清單，實際異動請以平台 App 內公告為準。"
     },
     "Apple TV+": {
       "label": "Apple TV+",
       "hasData": false,
-      "checkedDate": "2026-12-27",
+      "checkedDate": "2026-12-28",
       "emptyTitle": "本期暫無公開公告下架片單",
-      "note": "截至 2026/12/27，Apple TV+ 台灣區與港星亞太區（Movie of the Night）均查無未來 30 天之公開下架清單，實際異動請以平台 App 內公告為準。"
+      "note": "截至 2026/12/28，Apple TV+ 台灣區與港星亞太區（Movie of the Night）均查無未來 30 天之公開下架清單，實際異動請以平台 App 內公告為準。"
     }
   },
   "sources": [
@@ -49,19 +49,6 @@
     }
   ],
   "items": [
-    {
-      "id": "netflix-the-door-into-summer-20261227",
-      "titleZh": "夏之門",
-      "titleEn": "The Door into Summer",
-      "platform": "Netflix",
-      "type": "電影",
-      "regionScope": "TW",
-      "leaveDate": "2026-12-27",
-      "year": 2021,
-      "note": "日本科幻穿越電影，山崎賢人主演",
-      "sourceName": "Enjoy Movie",
-      "sourceUrl": "https://enjoymovie.net/zh-tw/movies/leaving-netflix"
-    },
     {
       "id": "netflix-materialists-20261228",
       "titleZh": "天作之合",
