@@ -1,33 +1,33 @@
 {
-  "lastUpdated": "2026-12-28",
+  "lastUpdated": "2026-12-29",
   "region": "TW",
   "coverageDays": 30,
   "platformStatus": {
     "Netflix": {
       "label": "Netflix",
       "hasData": true,
-      "checkedDate": "2026-12-28",
+      "checkedDate": "2026-12-29",
       "note": "已彙整台灣區未來 30 天內公開追蹤之即將下架熱門影集與電影（來源：Enjoy Movie、awwrated、風傳媒）。"
     },
     "HBO Max": {
       "label": "HBO Max",
       "hasData": true,
-      "checkedDate": "2026-12-28",
+      "checkedDate": "2026-12-29",
       "note": "已收錄 HBO Max 未來 30 天內即將下架片單，實際異動請以台灣區 App 公告為準。"
     },
     "Disney+": {
       "label": "Disney+",
       "hasData": false,
-      "checkedDate": "2026-12-28",
+      "checkedDate": "2026-12-29",
       "emptyTitle": "本期暫無公開公告下架片單",
-      "note": "截至 2026/12/28，Disney+ 台灣區與港星亞太區（Movie of the Night）均查無未來 30 天之公開下架清單，實際異動請以平台 App 內公告為準。"
+      "note": "截至 2026/12/29，Disney+ 台灣區與港星亞太區（Movie of the Night）均查無未來 30 天之公開下架清單，實際異動請以平台 App 內公告為準。"
     },
     "Apple TV+": {
       "label": "Apple TV+",
       "hasData": false,
-      "checkedDate": "2026-12-28",
+      "checkedDate": "2026-12-29",
       "emptyTitle": "本期暫無公開公告下架片單",
-      "note": "截至 2026/12/28，Apple TV+ 台灣區與港星亞太區（Movie of the Night）均查無未來 30 天之公開下架清單，實際異動請以平台 App 內公告為準。"
+      "note": "截至 2026/12/29，Apple TV+ 台灣區與港星亞太區（Movie of the Night）均查無未來 30 天之公開下架清單，實際異動請以平台 App 內公告為準。"
     }
   },
   "sources": [
@@ -49,84 +49,6 @@
     }
   ],
   "items": [
-    {
-      "id": "netflix-materialists-20261228",
-      "titleZh": "天作之合",
-      "titleEn": "Materialists",
-      "platform": "Netflix",
-      "type": "電影",
-      "regionScope": "TW",
-      "leaveDate": "2026-12-28",
-      "year": 2025,
-      "note": "席琳宋執導愛情電影",
-      "sourceName": "Enjoy Movie",
-      "sourceUrl": "https://enjoymovie.net/zh-tw/movies/leaving-netflix"
-    },
-    {
-      "id": "netflix-bungo-stray-dogs-s2-20261228",
-      "titleZh": "文豪野犬（第 2 季）",
-      "titleEn": "Bungo Stray Dogs (Season 2)",
-      "platform": "Netflix",
-      "type": "影集",
-      "regionScope": "TW",
-      "leaveDate": "2026-12-28",
-      "year": 2016,
-      "note": "人氣日本異能戰鬥動畫影集",
-      "sourceName": "awwrated",
-      "sourceUrl": "https://awwrated.com/zh-tw/leaving-soon"
-    },
-    {
-      "id": "netflix-bitch-x-rich-20261228",
-      "titleZh": "清潭國際高等學校",
-      "titleEn": "BITCH X RICH",
-      "platform": "Netflix",
-      "type": "影集",
-      "regionScope": "TW",
-      "leaveDate": "2026-12-28",
-      "year": 2023,
-      "note": "共 10 集｜韓國貴族高校懸疑劇",
-      "sourceName": "awwrated",
-      "sourceUrl": "https://awwrated.com/zh-tw/leaving-soon"
-    },
-    {
-      "id": "netflix-field-of-dreams-20261228",
-      "titleZh": "夢幻成真",
-      "titleEn": "Field of Dreams",
-      "platform": "Netflix",
-      "type": "電影",
-      "regionScope": "TW",
-      "leaveDate": "2026-12-28",
-      "year": 1989,
-      "note": "經典奇幻棒球劇情片，凱文科斯納主演",
-      "sourceName": "Enjoy Movie",
-      "sourceUrl": "https://enjoymovie.net/zh-tw/movies/leaving-netflix"
-    },
-    {
-      "id": "netflix-miami-vice-20261228",
-      "titleZh": "邁阿密風雲",
-      "titleEn": "Miami Vice",
-      "platform": "Netflix",
-      "type": "電影",
-      "regionScope": "TW",
-      "leaveDate": "2026-12-28",
-      "year": 2006,
-      "note": "麥可曼恩執導犯罪動作片",
-      "sourceName": "Enjoy Movie",
-      "sourceUrl": "https://enjoymovie.net/zh-tw/movies/leaving-netflix"
-    },
-    {
-      "id": "netflix-love-island-usa-20261228",
-      "titleZh": "戀愛島：美國篇（共 4 季）",
-      "titleEn": "Love Island USA",
-      "platform": "Netflix",
-      "type": "影集",
-      "regionScope": "TW",
-      "leaveDate": "2026-12-28",
-      "year": 2019,
-      "note": "共 4 季｜戀愛配對實境秀",
-      "sourceName": "awwrated",
-      "sourceUrl": "https://awwrated.com/zh-tw/leaving-soon"
-    },
     {
       "id": "netflix-satoshi-kon-the-illusionist-20261229",
       "titleZh": "今敏：造夢魔術師",
@@ -854,19 +776,6 @@
       "note": "香港／新加坡 HBO Max 亞太區下架預警（實際日期請以台灣區 App 為準）",
       "sourceName": "Movie of the Night",
       "sourceUrl": "https://www.movieofthenight.com/show/6825?country=hk"
-    },
-    {
-      "id": "hbo-max-jellystone-s1-2-20261231",
-      "titleZh": "Jellystone! (Seasons 1–2)",
-      "titleEn": "Jellystone! (Seasons 1–2)",
-      "platform": "HBO Max",
-      "type": "影集",
-      "regionScope": "APAC",
-      "leaveDate": "2026-12-31",
-      "year": 2021,
-      "note": "香港／新加坡 HBO Max 亞太區下架預警（實際日期請以台灣區 App 為準）",
-      "sourceName": "Movie of the Night",
-      "sourceUrl": "https://www.movieofthenight.com/show/21666?country=hk"
     },
     {
       "id": "hbo-max-love-lizzo-20261231",
