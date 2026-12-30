@@ -1,33 +1,33 @@
 {
-  "lastUpdated": "2026-12-29",
+  "lastUpdated": "2026-12-30",
   "region": "TW",
   "coverageDays": 30,
   "platformStatus": {
     "Netflix": {
       "label": "Netflix",
       "hasData": true,
-      "checkedDate": "2026-12-29",
+      "checkedDate": "2026-12-30",
       "note": "已彙整台灣區未來 30 天內公開追蹤之即將下架熱門影集與電影（來源：Enjoy Movie、awwrated、風傳媒）。"
     },
     "HBO Max": {
       "label": "HBO Max",
       "hasData": true,
-      "checkedDate": "2026-12-29",
+      "checkedDate": "2026-12-30",
       "note": "已收錄 HBO Max 未來 30 天內即將下架片單，實際異動請以台灣區 App 公告為準。"
     },
     "Disney+": {
       "label": "Disney+",
       "hasData": false,
-      "checkedDate": "2026-12-29",
+      "checkedDate": "2026-12-30",
       "emptyTitle": "本期暫無公開公告下架片單",
-      "note": "截至 2026/12/29，Disney+ 台灣區與港星亞太區（Movie of the Night）均查無未來 30 天之公開下架清單，實際異動請以平台 App 內公告為準。"
+      "note": "截至 2026/12/30，Disney+ 台灣區與港星亞太區（Movie of the Night）均查無未來 30 天之公開下架清單，實際異動請以平台 App 內公告為準。"
     },
     "Apple TV+": {
       "label": "Apple TV+",
       "hasData": false,
-      "checkedDate": "2026-12-29",
+      "checkedDate": "2026-12-30",
       "emptyTitle": "本期暫無公開公告下架片單",
-      "note": "截至 2026/12/29，Apple TV+ 台灣區與港星亞太區（Movie of the Night）均查無未來 30 天之公開下架清單，實際異動請以平台 App 內公告為準。"
+      "note": "截至 2026/12/30，Apple TV+ 台灣區與港星亞太區（Movie of the Night）均查無未來 30 天之公開下架清單，實際異動請以平台 App 內公告為準。"
     }
   },
   "sources": [
@@ -49,58 +49,6 @@
     }
   ],
   "items": [
-    {
-      "id": "netflix-satoshi-kon-the-illusionist-20261229",
-      "titleZh": "今敏：造夢魔術師",
-      "titleEn": "Satoshi Kon: The Illusionist",
-      "platform": "Netflix",
-      "type": "電影",
-      "regionScope": "TW",
-      "leaveDate": "2026-12-29",
-      "year": 2021,
-      "note": "致敬動畫大師今敏之經典紀錄片",
-      "sourceName": "Enjoy Movie",
-      "sourceUrl": "https://enjoymovie.net/zh-tw/movies/leaving-netflix"
-    },
-    {
-      "id": "netflix-scoob-20261229",
-      "titleZh": "狗狗史酷比！",
-      "titleEn": "Scoob!",
-      "platform": "Netflix",
-      "type": "電影",
-      "regionScope": "TW",
-      "leaveDate": "2026-12-29",
-      "year": 2020,
-      "note": "闔家觀賞冒險動畫電影",
-      "sourceName": "Enjoy Movie",
-      "sourceUrl": "https://enjoymovie.net/zh-tw/movies/leaving-netflix"
-    },
-    {
-      "id": "netflix-the-classic-20261229",
-      "titleZh": "緣起不滅",
-      "titleEn": "The Classic",
-      "platform": "Netflix",
-      "type": "電影",
-      "regionScope": "TW",
-      "leaveDate": "2026-12-29",
-      "year": 2003,
-      "note": "孫藝真、曹承佑主演韓國經典愛情電影",
-      "sourceName": "Enjoy Movie",
-      "sourceUrl": "https://enjoymovie.net/zh-tw/movies/leaving-netflix"
-    },
-    {
-      "id": "hbo-max-watchmen-chapter-ii-20261229",
-      "titleZh": "守護者：第二章",
-      "titleEn": "Watchmen: Chapter II",
-      "platform": "HBO Max",
-      "type": "電影",
-      "regionScope": "APAC",
-      "leaveDate": "2026-12-29",
-      "year": 2024,
-      "note": "香港／新加坡 HBO Max 同步下架預警｜DC 動畫電影",
-      "sourceName": "Movie of the Night",
-      "sourceUrl": "https://www.movieofthenight.com/show/13054113?country=hk"
-    },
     {
       "id": "netflix-2-5-dimensional-seduction-20261230",
       "titleZh": "2.5 次元的誘惑",
@@ -557,19 +505,6 @@
       "sourceUrl": "https://www.movieofthenight.com/show/4730?country=hk"
     },
     {
-      "id": "hbo-max-friends-the-reunion-20261231",
-      "titleZh": "六人行：當我們又在一起",
-      "titleEn": "Friends: The Reunion",
-      "platform": "HBO Max",
-      "type": "電影",
-      "regionScope": "APAC",
-      "leaveDate": "2026-12-31",
-      "year": 2021,
-      "note": "香港／新加坡 HBO Max 同步下架預警｜《六人行》原班主角重聚特別節目",
-      "sourceName": "Movie of the Night",
-      "sourceUrl": "https://www.movieofthenight.com/show/6884?country=hk"
-    },
-    {
       "id": "hbo-max-young-sheldon-20261231",
       "titleZh": "少年謝爾頓",
       "titleEn": "Young Sheldon",
@@ -581,19 +516,6 @@
       "note": "香港／新加坡 HBO Max 同步下架預警｜《宅男行不行》衍生前傳喜劇",
       "sourceName": "Movie of the Night",
       "sourceUrl": "https://www.movieofthenight.com/show/788?country=hk"
-    },
-    {
-      "id": "hbo-max-aquaman-20261231",
-      "titleZh": "水行俠",
-      "titleEn": "Aquaman",
-      "platform": "HBO Max",
-      "type": "電影",
-      "regionScope": "APAC",
-      "leaveDate": "2026-12-31",
-      "year": 2018,
-      "note": "香港／新加坡 HBO Max 同步下架預警｜溫子仁執導、傑森摩莫亞主演",
-      "sourceName": "Movie of the Night",
-      "sourceUrl": "https://www.movieofthenight.com/show/678?country=hk"
     },
     {
       "id": "hbo-max-creature-commandos-20261231",
@@ -1660,6 +1582,19 @@
       "note": "香港／新加坡 HBO Max 亞太區下架預警（實際日期請以台灣區 App 為準）",
       "sourceName": "Movie of the Night",
       "sourceUrl": "https://www.movieofthenight.com/show/14625884?country=hk"
+    },
+    {
+      "id": "hbo-max-mission-impossible-the-final-reckoning-20270129",
+      "titleZh": "Mission: Impossible - The Final Reckoning",
+      "titleEn": "Mission: Impossible - The Final Reckoning",
+      "platform": "HBO Max",
+      "type": "電影",
+      "regionScope": "APAC",
+      "leaveDate": "2027-01-29",
+      "year": 2025,
+      "note": "香港／新加坡 HBO Max 亞太區下架預警（實際日期請以台灣區 App 為準）",
+      "sourceName": "Movie of the Night",
+      "sourceUrl": "https://www.movieofthenight.com/show/14625894?country=hk"
     }
   ]
 }
