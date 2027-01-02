@@ -1,33 +1,33 @@
 {
-  "lastUpdated": "2027-01-01",
+  "lastUpdated": "2027-01-02",
   "region": "TW",
   "coverageDays": 30,
   "platformStatus": {
     "Netflix": {
       "label": "Netflix",
       "hasData": true,
-      "checkedDate": "2027-01-01",
+      "checkedDate": "2027-01-02",
       "note": "已彙整台灣區未來 30 天內公開追蹤之即將下架熱門影集與電影（來源：Enjoy Movie、awwrated、風傳媒）。"
     },
     "HBO Max": {
       "label": "HBO Max",
       "hasData": true,
-      "checkedDate": "2027-01-01",
+      "checkedDate": "2027-01-02",
       "note": "台灣區 HBO Max 未發布官方公開下架清單；本站已接入 Movie of the Night 香港／新加坡同步即將下架片單作為「亞太預警 (HK/SG)」參考（實際下架請以台灣區 App 內標示為準）。"
     },
     "Disney+": {
       "label": "Disney+",
       "hasData": false,
-      "checkedDate": "2027-01-01",
+      "checkedDate": "2027-01-02",
       "emptyTitle": "本期暫無公開公告下架片單",
-      "note": "截至 2027/01/01，Disney+ 台灣區與港星亞太區（Movie of the Night）均查無未來 30 天之公開下架清單，實際異動請以平台 App 內公告為準。"
+      "note": "截至 2027/01/02，Disney+ 台灣區與港星亞太區（Movie of the Night）均查無未來 30 天之公開下架清單，實際異動請以平台 App 內公告為準。"
     },
     "Apple TV+": {
       "label": "Apple TV+",
       "hasData": false,
-      "checkedDate": "2027-01-01",
+      "checkedDate": "2027-01-02",
       "emptyTitle": "本期暫無公開公告下架片單",
-      "note": "截至 2027/01/01，Apple TV+ 台灣區與港星亞太區（Movie of the Night）均查無未來 30 天之公開下架清單，實際異動請以平台 App 內公告為準。"
+      "note": "截至 2027/01/02，Apple TV+ 台灣區與港星亞太區（Movie of the Night）均查無未來 30 天之公開下架清單，實際異動請以平台 App 內公告為準。"
     }
   },
   "sources": [
@@ -49,19 +49,6 @@
     }
   ],
   "items": [
-    {
-      "id": "netflix-grown-ups-20270101",
-      "titleZh": "亞當等大人",
-      "titleEn": "Grown Ups",
-      "platform": "Netflix",
-      "type": "電影",
-      "regionScope": "TW",
-      "leaveDate": "2027-01-01",
-      "year": 2010,
-      "note": "亞當山德勒領銜經典好友喜劇",
-      "sourceName": "Enjoy Movie",
-      "sourceUrl": "https://enjoymovie.net/zh-tw/movies/leaving-netflix"
-    },
     {
       "id": "netflix-the-fast-and-the-furious-20270102",
       "titleZh": "玩命關頭",
